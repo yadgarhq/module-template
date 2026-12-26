@@ -495,7 +495,7 @@ def test_tls_block_null_is_refused_naming_tls_by_the_render_check(tmp_path):
 
 def test_skeleton_db_tls_block_null_is_refused_naming_skeleton_db_tls_by_the_render_check(tmp_path):
     result = render(
-        "-f", values_file(tmp_path, "taskdb-tls-null-block", "skeletonDb:\n  tls:\n")
+        "-f", values_file(tmp_path, "skeletondb-tls-null-block", "skeletonDb:\n  tls:\n")
     )
     assert result.returncode != 0, result.stdout
     assert (

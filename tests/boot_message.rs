@@ -156,12 +156,12 @@ fn a_bind_failure_names_the_listen_address() {
     vars.retain(|(k, _)| *k != "LISTEN");
     vars.push(("LISTEN", listen.as_str()));
 
-    let mut skeleton = Booted::start(&vars);
+    let mut booted = Booted::start(&vars);
     // Fires regardless of whether the real bind that follows succeeds — see
     // `serve_until_drained`, which logs it before spawning the server task.
-    skeleton.wait_until_listening();
-    let status = skeleton.wait_for_exit("on its own after the bind failed", MARGIN);
-    let seen = skeleton.seen().join("\n");
+    booted.wait_until_listening();
+    let status = booted.wait_for_exit("on its own after the bind failed", MARGIN);
+    let seen = booted.seen().join("\n");
     drop(holder);
 
     let line = refusal_line(status, &seen);

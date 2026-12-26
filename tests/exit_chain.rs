@@ -45,11 +45,11 @@ use yadgar_lifecycle::DRAIN_BUDGET;
 /// `Overran` drain is a legal exit 0 that arrives one budget after the signal.
 #[test]
 fn sigterm_drains_and_exits_zero() {
-    let mut skeleton = Booted::start(&cleartext_env());
-    skeleton.wait_until_listening();
+    let mut booted = Booted::start(&cleartext_env());
+    booted.wait_until_listening();
 
-    skeleton.terminate();
-    let status = skeleton.wait_for_exit("after SIGTERM", DRAIN_BUDGET + MARGIN);
+    booted.terminate();
+    let status = booted.wait_for_exit("after SIGTERM", DRAIN_BUDGET + MARGIN);
 
     assert_eq!(
         status.code(),
@@ -60,7 +60,7 @@ fn sigterm_drains_and_exits_zero() {
     );
     assert_eq!(status.signal(), None);
     assert!(
-        skeleton
+        booted
             .seen()
             .iter()
             .any(|l| l.contains("draining in-flight requests") && l.contains("SIGTERM")),
@@ -75,15 +75,15 @@ fn sigterm_drains_and_exits_zero() {
 /// watcher compares.
 #[test]
 fn a_rewritten_shared_document_drains_and_exits_zero() {
-    let mut skeleton = Booted::start(&cleartext_env());
-    skeleton.wait_until_listening();
+    let mut booted = Booted::start(&cleartext_env());
+    booted.wait_until_listening();
 
-    skeleton.rewrite_shared(&format!("{FIXTURE}# rotated by tests/exit_chain.rs\n"));
+    booted.rewrite_shared(&format!("{FIXTURE}# rotated by tests/exit_chain.rs\n"));
     // One poll to notice, the splay, then the drain's whole budget.
     let deadline = POLL + SPLAY_MAX + DRAIN_BUDGET + MARGIN;
     let started = std::time::Instant::now();
 
-    let changed = skeleton.wait_for_line("the watcher's CHANGED line", deadline, |l| {
+    let changed = booted.wait_for_line("the watcher's CHANGED line", deadline, |l| {
         l.contains("have CHANGED on disk")
     });
     assert!(
@@ -103,7 +103,7 @@ fn a_rewritten_shared_document_drains_and_exits_zero() {
         );
     }
 
-    let status = skeleton.wait_for_exit(
+    let status = booted.wait_for_exit(
         "after the watched file changed",
         deadline.saturating_sub(started.elapsed()),
     );
